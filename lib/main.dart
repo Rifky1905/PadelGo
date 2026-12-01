@@ -20,7 +20,12 @@ import 'views/user/main_navigation.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Inisialisasi Supabase — app berjalan 100% live backend.
-  await SupabaseService.init();
+  // Timeout + try/catch: bila init gagal/hang di suatu platform,
+  // app tetap jalan (landing tampil, data kosong) alih-alih
+  // layar putih selamanya.
+  try {
+    await SupabaseService.init().timeout(const Duration(seconds: 15));
+  } catch (_) {}
   runApp(const PadelGoApp());
 }
 

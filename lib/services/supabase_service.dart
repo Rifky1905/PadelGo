@@ -18,14 +18,18 @@ import '../utils/constants.dart';
 class SupabaseService {
   SupabaseService._();
 
-  /// true jika credentials sudah diisi di SupabaseConfig.
-  static bool get isReady => SupabaseConfig.isConfigured;
+  /// true jika credentials sudah diisi di SupabaseConfig DAN
+  /// SDK berhasil di-init (diuji di main()).
+  static bool _initialized = false;
+  static bool get isReady => SupabaseConfig.isConfigured && _initialized;
 
   static sb.SupabaseClient get _c => sb.Supabase.instance.client;
 
   /// Inisialisasi SDK — dipanggil sekali di main() sebelum runApp.
+  /// Melempar error ke caller bila gagal (main menangani dengan
+  /// fallback agar app tetap tampil).
   static Future<void> init() async {
-    if (!isReady) return;
+    if (!SupabaseConfig.isConfigured || _initialized) return;
     // Normalisasi URL — buang spasi & trailing slash agar tidak
     // gagal karena salah copy-paste dari dashboard.
     var url = SupabaseConfig.url.trim();
@@ -34,6 +38,7 @@ class SupabaseService {
       url: url,
       publishableKey: SupabaseConfig.anonKey.trim(),
     );
+    _initialized = true;
   }
 
   static String _dateStr(DateTime d) =>
