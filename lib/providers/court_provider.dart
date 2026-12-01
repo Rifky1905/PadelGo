@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show DateUtils;
 
 import '../models/court.dart';
+import '../models/facility.dart';
 import '../services/supabase_service.dart';
 
 /// State management daftar lapangan + pencarian & filter kategori.
@@ -63,6 +64,68 @@ class CourtProvider extends ChangeNotifier {
   /// baru dibuat agar slot langsung tampil terisi.
   void invalidateOccupied(String courtId, DateTime date) {
     _occupiedCache.remove('$courtId|${_key(date)}');
+  }
+
+  // ==================== CRUD LAPANGAN (ADMIN) ====================
+  // Master table `courts` — dipakai layar Kelola Lapangan.
+
+  /// Buat lapangan baru lalu muat ulang daftar. true jika sukses.
+  Future<bool> createCourt({
+    required String name,
+    required String address,
+    required double pricePerHour,
+    required String category,
+    required String description,
+    required double rating,
+    required int reviewCount,
+    required double distanceKm,
+    required List<Facility> facilities,
+    String? imageAsset,
+  }) async {
+    if (!SupabaseService.isReady) return false;
+    try {
+      await SupabaseService.createCourt(
+        name: name,
+        address: address,
+        pricePerHour: pricePerHour,
+        category: category,
+        description: description,
+        rating: rating,
+        reviewCount: reviewCount,
+        distanceKm: distanceKm,
+        facilities: facilities,
+        imageAsset: imageAsset,
+      );
+      await loadCourts();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Perbarui data lapangan (admin) lalu muat ulang daftar.
+  Future<bool> updateCourt(Court court) async {
+    if (!SupabaseService.isReady) return false;
+    try {
+      await SupabaseService.updateCourt(court);
+      await loadCourts();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Hapus lapangan (admin) — bookings terkait ikut terhapus
+  /// (FK cascade), lalu muat ulang daftar.
+  Future<bool> deleteCourt(String courtId) async {
+    if (!SupabaseService.isReady) return false;
+    try {
+      await SupabaseService.deleteCourt(courtId);
+      await loadCourts();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Sinkronkan harga lokal setelah admin mengubah tarif.

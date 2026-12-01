@@ -116,6 +116,20 @@ class AdminProvider extends ChangeNotifier {
   void cancelOrder(String orderId) =>
       _setOrderStatus(orderId, OrderPaymentStatus.cancelled, 'cancelled');
 
+  /// Hapus permanen pesanan dari database (hanya admin — policy
+  /// `bookings_delete` RLS). Dipakai untuk CRUD transaksi.
+  Future<bool> deleteOrder(String orderId) async {
+    if (!SupabaseService.isReady) return false;
+    try {
+      await SupabaseService.deleteBooking(orderId);
+    } catch (_) {
+      return false;
+    }
+    _orders.removeWhere((o) => o.id == orderId);
+    notifyListeners();
+    return true;
+  }
+
   void _setOrderStatus(
       String orderId, OrderPaymentStatus local, String dbStatus) {
     final i = _orders.indexWhere((o) => o.id == orderId);

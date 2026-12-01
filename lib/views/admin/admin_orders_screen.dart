@@ -257,6 +257,18 @@ class AdminOrderCard extends StatelessWidget {
                   ),
                 ),
               ),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
+                onPressed: () => confirmDelete(context, order),
+                icon: const Icon(Icons.delete_outline,
+                    size: 17, color: Color(0xFFDC2626)),
+                label: const Text(
+                  'Hapus Pesanan',
+                  style: TextStyle(color: Color(0xFFDC2626)),
+                ),
+              ),
+            ),
           ],
         ],
       ),
@@ -333,6 +345,48 @@ class AdminOrderCard extends StatelessWidget {
               backgroundColor: const Color(0xFFDC2626),
             ),
             child: const Text('Ya, Batalkan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Dialog konfirmasi hapus permanen pesanan (CRUD transaksi).
+  static void confirmDelete(BuildContext context, AdminOrder order) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Pesanan?'),
+        content: Text(
+          'Pesanan ${order.id} milik ${order.customerName} akan '
+          'dihapus permanen dari database. Tindakan ini tidak bisa '
+          'diurungkan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Kembali'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final ok = await context
+                  .read<AdminProvider>()
+                  .deleteOrder(order.id);
+              if (ctx.mounted) Navigator.of(ctx).pop();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(ok
+                        ? 'Pesanan ${order.id} dihapus.'
+                        : 'Gagal menghapus pesanan.'),
+                  ),
+                );
+              }
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+            ),
+            child: const Text('Ya, Hapus'),
           ),
         ],
       ),

@@ -233,6 +233,61 @@ class SupabaseService {
   static Future<void> updateCourtPrice(String courtId, double price) =>
       _c.from('courts').update({'price_per_hour': price}).eq('id', courtId);
 
+  /// Buat lapangan baru (admin) — kembalikan Court hasil insert.
+  static Future<Court> createCourt({
+    required String name,
+    required String address,
+    required double pricePerHour,
+    required String category,
+    required String description,
+    required double rating,
+    required int reviewCount,
+    required double distanceKm,
+    required List<Facility> facilities,
+    String? imageAsset,
+  }) async {
+    final row = await _c
+        .from('courts')
+        .insert({
+          'name': name,
+          'address': address,
+          'price_per_hour': pricePerHour,
+          'category': category,
+          'description': description,
+          'rating': rating,
+          'review_count': reviewCount,
+          'distance_km': distanceKm,
+          'facilities': [for (final f in facilities) f.name],
+          'image_asset': ?imageAsset,
+        })
+        .select()
+        .single();
+    return _courtFromRow(row);
+  }
+
+  /// Perbarui seluruh data lapangan (admin).
+  static Future<void> updateCourt(Court court) => _c
+      .from('courts')
+      .update({
+        'name': court.name,
+        'address': court.address,
+        'price_per_hour': court.pricePerHour,
+        'category': court.category,
+        'description': court.description,
+        'rating': court.rating,
+        'review_count': court.reviewCount,
+        'distance_km': court.distanceKm,
+        'facilities': [for (final f in court.facilities) f.name],
+        if (court.assetImages.isNotEmpty)
+          'image_asset': court.assetImages.first,
+      })
+      .eq('id', court.id);
+
+  /// Hapus lapangan (admin). CATATAN: bookings terkait ikut
+  /// terhapus karena FK `on delete cascade`.
+  static Future<void> deleteCourt(String courtId) =>
+      _c.from('courts').delete().eq('id', courtId);
+
   // ==================== BOOKINGS (USER) ====================
 
   /// Jam terisi untuk lapangan+tanggal: gabungan booking aktif
@@ -329,6 +384,11 @@ class SupabaseService {
   static Future<void> setBookingStatus(String bookingCode, String status) =>
       _c.from('bookings')
           .update({'status': status}).eq('booking_code', bookingCode);
+
+  /// Hapus permanen booking (by booking_code) — hanya admin
+  /// (policy `bookings_delete` di RLS).
+  static Future<void> deleteBooking(String bookingCode) =>
+      _c.from('bookings').delete().eq('booking_code', bookingCode);
 
   // ==================== ADMIN ====================
 

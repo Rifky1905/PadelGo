@@ -155,6 +155,9 @@ create policy "bookings_insert" on public.bookings
   for insert with check (auth.uid() = user_id);
 create policy "bookings_update" on public.bookings
   for update using (public.is_admin()) with check (public.is_admin());
+-- DELETE hanya admin — untuk kelengkapan CRUD transaksi.
+create policy "bookings_delete" on public.bookings
+  for delete using (public.is_admin());
 
 -- closed_slots: bisa dibaca semua (status slot untuk user),
 -- hanya admin yang bisa menutup/membuka

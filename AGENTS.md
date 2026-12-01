@@ -5,7 +5,10 @@ Aplikasi Flutter untuk booking lapangan padel. Brand identity: pink (#E91E63).
 ## Environment
 
 - Flutter SDK tidak ada di PATH — gunakan path absolut: `C:\Src\flutter\bin\flutter` (Flutter 3.47.6, Dart 3.13.5)
-- Tidak ada Android SDK & Visual Studio → platform yang bisa dijalankan: **web (Chrome)** dan Windows tidak bisa.
+- Android SDK: `C:\Android\Sdk` (platform android-36, build-tools 36.0.0, NDK r28c) — sudah di-set via `flutter config --android-sdk` & `--jdk-dir`
+- JDK 17: `C:\jdk\jdk-17.0.21.1+2` — dibutuhkan Gradle untuk build APK
+- Tidak ada Visual Studio → platform desktop Windows tidak bisa; yang jalan: **web (Chrome/Edge)** dan **Android (APK)**
+- Build APK release: `flutter build apk --release` → output `build\app\outputs\flutter-apk\app-release.apk`
 - Jalankan dev server web: `C:\Src\flutter\bin\flutter run -d web-server --web-port=8080`
 
 ## Verifikasi

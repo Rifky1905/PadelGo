@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../providers/admin_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_theme.dart';
+import 'admin_courts_screen.dart';
 import 'admin_dashboard_screen.dart';
 import 'admin_orders_screen.dart';
 import 'admin_pricing_screen.dart';
@@ -37,6 +38,7 @@ class _AdminNavigationState extends State<AdminNavigation> {
     AdminOrdersScreen(),
     AdminPricingScreen(),
     AdminQrisScreen(),
+    AdminCourtsScreen(),
   ];
 
   static const _destinations = [
@@ -45,6 +47,7 @@ class _AdminNavigationState extends State<AdminNavigation> {
     (icon: Icons.receipt_long_outlined, active: Icons.receipt_long, label: 'Pesanan'),
     (icon: Icons.price_change_outlined, active: Icons.price_change, label: 'Harga'),
     (icon: Icons.qr_code_2_outlined, active: Icons.qr_code_2, label: 'QRIS'),
+    (icon: Icons.stadium_outlined, active: Icons.stadium, label: 'Lapangan'),
   ];
 
   @override
