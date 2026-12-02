@@ -15,6 +15,7 @@ import 'utils/constants.dart';
 import 'views/admin/admin_navigation.dart';
 import 'views/auth/reset_password_screen.dart';
 import 'views/landing/landing_page.dart';
+import 'views/splash_screen.dart';
 import 'views/user/main_navigation.dart';
 
 void main() async {
@@ -25,7 +26,12 @@ void main() async {
   // layar putih selamanya.
   try {
     await SupabaseService.init().timeout(const Duration(seconds: 15));
-  } catch (_) {}
+  } catch (e) {
+    // Simpan error agar bisa ditampilkan di UI (login) —
+    // membantu diagnosa koneksi database di Android.
+    SupabaseService.initError = e.toString();
+    debugPrint('Supabase init gagal: $e');
+  }
   runApp(const PadelGoApp());
 }
 
@@ -46,9 +52,28 @@ class PadelGoApp extends StatelessWidget {
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
-        home: const AuthGate(),
+        home: const _RootGate(),
       ),
     );
+  }
+}
+
+/// Root gate — menampilkan SplashScreen ~2.5 detik saat app dibuka,
+/// lalu beralih ke AuthGate (landing / login / dashboard).
+class _RootGate extends StatefulWidget {
+  const _RootGate();
+
+  @override
+  State<_RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends State<_RootGate> {
+  bool _splashDone = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_splashDone) return const AuthGate();
+    return SplashScreen(onDone: () => setState(() => _splashDone = true));
   }
 }
 

@@ -13,6 +13,9 @@ class AppConstants {
   /// Path asset foto lapangan utama.
   static const String courtImageAsset = 'assets/images/court_main.jpg';
 
+  /// Path asset logo aplikasi PadelGo.
+  static const String logoAsset = 'assets/images/Logo_Padel.jpg';
+
   /// Alamat resmi lapangan PadelGo.
   static const String courtAddress =
       'Jl. Kartini Raya No.12, Depok, Kec. Pancoran Mas, '

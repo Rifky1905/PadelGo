@@ -25,6 +25,12 @@ class AuthProvider extends ChangeNotifier {
   static const _notConfigured =
       'Koneksi database belum dikonfigurasi (lihat supabase/README.md).';
 
+  /// Pesan error saat Supabase belum siap — sertakan detail error
+  /// init terakhir bila ada, untuk memudahkan diagnosa.
+  static String get _notReadyMessage => SupabaseService.initError == null
+      ? _notConfigured
+      : '$_notConfigured\nDetail: ${SupabaseService.initError}';
+
   /// Pulihkan sesi Supabase yang masih aktif — dipanggil sekali saat
   /// app start agar user tidak perlu login ulang setelah refresh.
   Future<void> tryRestoreSession() async {
@@ -52,6 +58,11 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> resetPassword(String email) =>
       _runVoid(() => SupabaseService.resetPassword(email));
 
+  /// Pesan error koneksi — dipakai UI login untuk menampilkan
+  /// detail kegagalan init Supabase (jika ada).
+  String? get connectionError =>
+      SupabaseService.isReady ? null : _notReadyMessage;
+
   /// Simpan password baru saat sesi recovery aktif (user membuka
   /// link reset dari email). Mengembalikan true jika berhasil.
   Future<bool> updatePassword(String newPassword) =>
@@ -59,7 +70,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> _runVoid(Future<void> Function() action) async {
     if (!SupabaseService.isReady) {
-      _error = _notConfigured;
+      _error = _notReadyMessage;
       notifyListeners();
       return false;
     }
@@ -83,7 +94,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> _run(Future<User> Function() action) async {
     if (!SupabaseService.isReady) {
-      _error = _notConfigured;
+      _error = _notReadyMessage;
       notifyListeners();
       return false;
     }

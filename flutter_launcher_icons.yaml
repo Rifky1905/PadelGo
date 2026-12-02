@@ -1,7 +1,7 @@
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/icon/app_icon.png"
-  adaptive_icon_background: "#E91E63"
-  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  image_path: "assets/images/Logo_Padel.jpg"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/Logo_Padel.jpg"
   min_sdk_android: 21

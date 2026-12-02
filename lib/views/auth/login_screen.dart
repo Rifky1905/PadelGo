@@ -481,7 +481,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ],
                               ),
 
-                              if (auth.error != null) ...[
+                              if (auth.error != null ||
+                                  auth.connectionError != null) ...[
                                 const SizedBox(height: 12),
                                 Container(
                                   padding: const EdgeInsets.all(11),
@@ -498,7 +499,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          auth.error!,
+                                          auth.error ??
+                                              auth.connectionError!,
                                           style: const TextStyle(
                                             fontSize: 12.5,
                                             color: PadelGoColors

@@ -25,6 +25,10 @@ class SupabaseService {
 
   static sb.SupabaseClient get _c => sb.Supabase.instance.client;
 
+  /// Error terakhir saat init — ditampilkan ke user bila koneksi
+  /// gagal, agar penyebabnya terlihat (bukan pesan generik).
+  static String? initError;
+
   /// Inisialisasi SDK — dipanggil sekali di main() sebelum runApp.
   /// Melempar error ke caller bila gagal (main menangani dengan
   /// fallback agar app tetap tampil).
@@ -37,6 +41,12 @@ class SupabaseService {
     await sb.Supabase.initialize(
       url: url,
       publishableKey: SupabaseConfig.anonKey.trim(),
+      // Deteksi session via deep link hanya untuk web — di Android
+      // link auth diarahkan ke web app (Site URL Supabase), sehingga
+      // observer app_links tidak diperlukan dan init lebih ringan.
+      authOptions: sb.FlutterAuthClientOptions(
+        detectSessionInUri: kIsWeb,
+      ),
     );
     _initialized = true;
   }
