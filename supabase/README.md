@@ -1,8 +1,10 @@
 # Setup Supabase untuk PadelGo
 
-Selama `lib/config/supabase_config.dart` belum diisi, aplikasi berjalan
-dengan **mock data** (mode demo). Setelah diisi, seluruh data
-(auth, lapangan, slot, booking, pesanan admin) otomatis memakai database.
+Aplikasi **100% live backend** — tidak ada mock data. Seluruh data
+(auth, lapangan, slot, booking, pesanan admin, QRIS, foto) diambil
+dari Supabase. Kredensial ada di `lib/config/supabase_config.dart`
+(Project URL + publishable/anon key — aman untuk publik karena
+dilindungi Row Level Security).
 
 ## Langkah Setup
 
@@ -40,5 +42,7 @@ dengan **mock data** (mode demo). Setelah diisi, seluruh data
 - `booking_code` (misal `PG-123456`) dipakai sebagai ID tiket & QR check-in.
 - Status booking: `pending` → `confirmed` (admin konfirmasi) →
   `completed`/`cancelled`. `pending`+`confirmed` menempati slot.
-- `switchRole` di app tetap simulasi lokal (tidak menulis ke DB) —
-  role asli selalu berasal dari tabel `profiles`.
+- Update status booking hanya bisa dilakukan admin (RLS
+  `bookings_update`); user tidak bisa mengubah status dari klien.
+- Bukti bayar diunggah ke bucket Storage `payment-proofs`; foto
+  profil ke bucket `avatars`; gambar QRIS ke `payment-assets`.

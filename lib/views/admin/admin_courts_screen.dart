@@ -8,6 +8,7 @@ import '../../providers/court_provider.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/constants.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/court_image.dart';
 
 /// Kelola Lapangan — CRUD master table `courts` (admin).
 /// Create: FAB tambah • Read: daftar lapangan • Update: ikon edit •
@@ -135,15 +136,17 @@ class _CourtAdminCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: PadelGoColors.primarySoft,
-              borderRadius: BorderRadius.circular(12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: CourtImage(
+              colors: court.galleryColors.isNotEmpty
+                  ? court.galleryColors.first
+                  : AppConstants.defaultGalleryColors.first,
+              asset: court.assetImages.firstOrNull,
+              width: 48,
+              height: 48,
+              iconSize: 22,
             ),
-            child: const Icon(Icons.sports_tennis,
-                color: PadelGoColors.primary),
           ),
           const SizedBox(width: 12),
           Expanded(
